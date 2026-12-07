@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0e2942">
+<title>QLab to Companion</title>
+<meta name="description" content="Build an AppleScript that fills a QLab workspace with Network cues for Bitfocus Companion: button presses, holds, text, colours and custom variables over OSC. Runs in your browser.">
+<link rel="canonical" href="https://qlab-to-companion.stoatworks-labs.com/">
+<!-- The shared theme first, then the tool's own styles, which always win over it. -->
+<link rel="stylesheet" href="/stoatworks-theme.css">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="sw-bar">
+  <h1 class="sw-brand"><span class="sw-mark" aria-hidden="true">◆</span> QLab to Companion</h1>
+  <p class="sw-sub">QLab Network cues for Companion, written for you</p>
+  <!-- about.js delegates this attribute from the document, so no handler is wired up here. -->
+  <button type="button" data-stoatworks-about>About</button>
+</header>
+<main>
+<div class="wrap">
+  <p class="lede">List the Companion buttons and values you want QLab to drive. Copy the script, run it once, and QLab makes a Network cue for each OSC message.</p>
+
+  <div class="cols">
+    <div class="left">
+      <section aria-labelledby="h-set">
+        <h2 id="h-set">Targets</h2>
+        <div class="fields">
+          <label class="f" for="s-qlab">QLab version
+            <select id="s-qlab" data-s="qlab"><option value="5">QLab 5</option><option value="4">QLab 4</option></select></label>
+          <label class="f" for="s-api">Companion OSC paths
+            <select id="s-api" data-s="api"><option value="modern">Companion 3 and later (/location)</option><option value="legacy">Companion 2 (/press/bank)</option></select></label>
+          <label class="f" for="s-patch">Network patch
+            <input type="number" id="s-patch" data-s="patch" min="1" max="16"></label>
+          <label class="f" for="s-color">Cue colour
+            <select id="s-color" data-s="color"><option value="">None</option><option>red</option><option>orange</option><option>green</option><option>blue</option><option>purple</option></select></label>
+        </div>
+        <div class="fields">
+          <label class="chk" for="s-group"><input type="checkbox" id="s-group" data-s="group"> Put cues in a group</label>
+          <label class="f" for="s-gname">Group name
+            <input type="text" class="w-m" id="s-gname" data-s="groupName"></label>
+          <label class="f" for="s-gmode">Group mode
+            <select id="s-gmode" data-s="groupMode"><option value="timeline">Timeline: fire all together</option><option value="enter">Start first and enter group</option><option value="first">Start first and go to next cue</option></select></label>
+        </div>
+        <div class="fields">
+          <label class="chk" for="s-num"><input type="checkbox" id="s-num" data-s="numbering"> Number the cues</label>
+          <label class="f" for="s-prefix">Prefix
+            <input type="text" class="w-s" id="s-prefix" data-s="prefix"></label>
+          <label class="f" for="s-start">Start at
+            <input type="number" id="s-start" data-s="start" min="0"></label>
+        </div>
+      </section>
+
+      <section aria-labelledby="h-grid">
+        <div class="sec-head">
+          <h2 id="h-grid">Button grid</h2>
+          <div class="fields">
+            <label class="f" for="g-page">Page <input type="number" id="g-page" data-s="page" min="1" max="99"></label>
+            <label class="f" for="g-cols">Columns <input type="number" id="g-cols" data-s="cols" min="1" max="16"></label>
+            <label class="f" for="g-rows">Rows <input type="number" id="g-rows" data-s="rows" min="1" max="12"></label>
+            <label class="f" for="g-act">Clicking a button adds
+              <select id="g-act" data-s="pick"></select></label>
+          </div>
+        </div>
+        <div class="grid" id="grid" role="group" aria-label="Companion buttons, labelled row/column"></div>
+        <p class="hint">Buttons are labelled row/column, counted from 0 as Companion shows them.</p>
+      </section>
+
+      <section aria-labelledby="h-cmds">
+        <div class="sec-head">
+          <h2 id="h-cmds">Cues to create</h2>
+          <div class="tools">
+            <button type="button" id="add">Add command</button>
+            <button type="button" id="clear">Clear all</button>
+          </div>
+        </div>
+        <ol class="cmds" id="cmds"></ol>
+        <p class="hint">Companion's OSC listener presses buttons and sets custom variables, and that's the lot. To run an action that isn't on a button, set a custom variable here and have a Companion trigger act when it changes.</p>
+      </section>
+    </div>
+
+    <div class="right">
+      <section aria-labelledby="h-out">
+        <div class="sec-head">
+          <h2 id="h-out">AppleScript</h2>
+          <div class="tools" style="align-items:center;gap:10px">
+            <span class="count" id="count"></span>
+            <button type="button" class="sw-primary" id="copy">Copy script</button>
+          </div>
+        </div>
+        <pre id="out" tabindex="0" aria-label="Generated AppleScript"></pre>
+        <div class="status" id="status" role="status"></div>
+      </section>
+      <section aria-labelledby="h-how">
+        <h2 id="h-how">Before you run it</h2>
+        <ol class="steps">
+          <li>In Companion, turn on the OSC listener under Settings → Protocols. The default port is <code>12321</code>.</li>
+          <li id="how-patch"></li>
+          <li>Open the workspace, select the cue you want the new cues to follow, then run the script from Script Editor or paste it into a Script cue and fire that cue once.</li>
+        </ol>
+      </section>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- builder.js is the part with no DOM in it: commands in, OSC messages and AppleScript out. tests/ runs it under Node. -->
+<script src="/builder.js" defer></script>
+<script src="/app.js" defer></script>
+
+<!--
+  About dialog and support footer. All four files are vendored from
+  stoatworks-backend (about/ and support-footer/) by its sync scripts: edit them
+  there, never here. This page has no build step, so the version in
+  about-data.js is the one that ships, and support-footer-version.js hands it to
+  the footer. Deferred scripts run in document order, so keep this order.
+-->
+<script src="/about-data.js" defer></script>
+<script src="/about.js" defer></script>
+<script src="/support-footer-version.js" defer></script>
+<script
+  src="/support-footer.js"
+  defer
+  data-app="QLab to Companion"
+  data-repo="https://github.com/stoatworks-labs/qlab-to-companion"
+  data-note="It runs entirely in your browser. Your cue list is kept in this browser and sent nowhere."
+></script>
+</body>
+</html>

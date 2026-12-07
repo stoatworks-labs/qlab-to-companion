@@ -1,0 +1,36 @@
+name: ci
+
+# The builder is the part that can be wrong without looking wrong: an OSC path
+# with a typo in it still makes a tidy-looking cue. So the tests run the same
+# builder.js the page loads, and the smoke-check loads the page in a real browser
+# and fails on any runtime error.
+#
+# What this cannot check: that QLab accepts the script. That needs QLab's
+# scripting dictionary, which only exists on a Mac with QLab installed. The
+# osacompile test in tests/ runs there and skips itself here.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test the builder
+        run: npm test
+      - name: Smoke-check the site
+        uses: stoatworks-labs/smoke-check@v1
+        with:
+          dir: site
+          root: body
+          min-text: "0"

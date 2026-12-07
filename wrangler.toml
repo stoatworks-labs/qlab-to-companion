@@ -1,0 +1,23 @@
+# Cloudflare deployment for QLab to Companion.
+#
+# A static-assets-only Worker: no server code and no build. site/ is the whole
+# artefact, so everything in that directory is published. Keep anything a
+# visitor shouldn't be served (tests, docs, this file) out of it.
+#
+# Deploys are automatic: .github/workflows/deploy.yml runs `wrangler deploy` on
+# every push to main that touches something a visitor sees. `cf-run npx wrangler
+# deploy` from a checkout is the fallback when Actions is down.
+#
+# The fleet is Workers, not Pages. Do not connect a Cloudflare dashboard build.
+#
+# `name` must match the Cloudflare Worker.
+
+name = "qlab-to-companion"
+compatibility_date = "2026-07-30"
+
+[assets]
+directory = "./site"
+
+[[routes]]
+pattern = "qlab-to-companion.stoatworks-labs.com"
+custom_domain = true
